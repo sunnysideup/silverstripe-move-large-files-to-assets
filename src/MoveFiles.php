@@ -8,27 +8,27 @@ use SilverStripe\Assets\Folder;
 use SilverStripe\Assets\Image;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
-use SilverStripe\Dev\Tasks\MigrateFileTask;
+use SilverStripe\Dev\BuildTask;
 use SilverStripe\ORM\DB;
+use SilverStripe\PolyExecution\PolyOutput;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputInterface;
 
-class MoveFiles extends MigrateFileTask
+class MoveFiles extends BuildTask
 {
     /**
      * {@inheritDoc}
      */
-    protected $title = 'Copy (large / large number of) files to assets';
+    protected string $title = 'Copy (large / large number of) files to assets';
 
     /**
      * {@inheritDoc}
      */
-    protected $description = 'Move predefined folder to assets/predefined folder and register in Database.';
+    protected static string $description = 'Move predefined folder to assets/predefined folder and register in Database.';
 
-    /**
-     * {@inheritDoc}
-     */
-    protected $enabled = true;
+    private static bool $is_enabled = true;
 
-    private static $segment = 'MoveFiles';
+    private static $commandName = 'MoveFiles';
 
     private static $include_reset = true;
 
@@ -39,7 +39,7 @@ class MoveFiles extends MigrateFileTask
     /**
      * {@inheritDoc}
      */
-    public function run($request)
+    protected function execute(InputInterface $input, PolyOutput $output): int
     {
         $folderNameFromConfig = self::config()->get('folder_name');
         $oldPathFromConfig = Controller::join_links(Director::baseFolder(), $folderNameFromConfig);
@@ -53,16 +53,9 @@ class MoveFiles extends MigrateFileTask
             DB::alteration_message('copying --' . $oldPathFromConfig . '-- to --' . $newPath);
             $this->rcopy($oldPathFromConfig, $newPath);
             $this->registerFiles($newPath);
-            $this->defaultSubtasks = [
-                'move-files',
-                'migrate-folders',
-                'generate-cms-thumbnails',
-                'fix-folder-permissions',
-                'fix-secureassets',
-                'normalise-access',
-            ];
-            parent::run($request);
         }
+
+        return Command::SUCCESS;
     }
 
     public function reset($newPath)
@@ -186,7 +179,7 @@ class MoveFiles extends MigrateFileTask
     protected function rcopy($source, $dest, $destmode = null)
     {
         if ($this->Config()->get('use_exec_for_copy')) {
-            exec('cp ' . $source . ' ' . ASSETS_PATH . ' -r');
+            exec('cp ' . escapeshellarg($source) . ' ' . escapeshellarg(ASSETS_PATH) . ' -r');
 
             return;
         }
