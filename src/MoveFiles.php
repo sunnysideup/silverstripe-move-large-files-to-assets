@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\MoveLargeFilesToAssets;
 
+use RuntimeException;
 use SilverStripe\Assets\File;
 use SilverStripe\Assets\Folder;
 use SilverStripe\Assets\Image;
@@ -78,7 +79,7 @@ class MoveFiles extends MigrateFileTask
                 DB::alteration_message('Deleting folder ' . $folderPath . ', based on ' . $newPath . ', from file system', 'deleted');
             }
             if (file_exists($newPath)) {
-                user_error('ERROR: Could not reset files', E_USER_ERROR);
+                throw new RuntimeException('ERROR: Could not reset files');
             }
         } else {
             DB::alteration_message('OK: not including reset');
