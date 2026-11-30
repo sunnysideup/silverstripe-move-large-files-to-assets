@@ -28,7 +28,7 @@ class MoveFiles extends BuildTask
 
     private static bool $is_enabled = true;
 
-    private static $commandName = 'MoveFiles';
+    private static string $commandName = 'MoveFiles';
 
     private static $include_reset = true;
 

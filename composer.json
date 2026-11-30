@@ -13,7 +13,7 @@
     "large files"
   ],
   "require": {
-    "silverstripe/framework": "^6.0"
+    "silverstripe/framework": "^6.3.10"
   },
   "minimum-stability": "dev",
   "prefer-stable": true,
